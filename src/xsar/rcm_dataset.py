@@ -461,7 +461,9 @@ class RcmDataset(BaseDataset):
                 "can't find noise lut from name '%s' for variable '%s' "
                 % (lut_name, var_name)
             )
-        return lut.to_dataset(name=name)
+        # LUTs follow the product XML 'pole' order; align on the dataset order
+        # so the merge doesn't depend on xarray's `join` default
+        return lut.sel(pol=self._dataset.pol.values).to_dataset(name=name)
 
     def apply_calibration_and_denoising(self):
         """

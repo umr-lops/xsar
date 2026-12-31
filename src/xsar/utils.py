@@ -330,15 +330,12 @@ def map_blocks_coords(da, func, func_kwargs={}, **kwargs):
         return result
 
     coords = {c: da[c].values for c in da.dims}
-    if "name" not in kwargs:
-        kwargs["name"] = dask.utils.funcname(func)
-
     meta = da.data
     dtype = meta.dtype
 
-    from_coords = bind(_evaluate_from_coords, ..., ...,
-                       coords.values(), dtype=dtype)
+    from_coords = bind(_evaluate_from_coords, ..., ..., coords.values(), dtype=dtype)
 
+    # Let Dask generate unique keys for different interpolators of the same type.
     daskarr = meta.map_blocks(from_coords, func, meta=meta, **kwargs)
     dataarr = xr.DataArray(daskarr, dims=da.dims, coords=coords)
     return dataarr
